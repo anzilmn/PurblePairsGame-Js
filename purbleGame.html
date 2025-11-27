@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>PURBLE PAIRS PREMIUM</title>
+  <style>
+    body {
+      font-family: Poppins, Arial, sans-serif;
+      text-align: center;
+      background: linear-gradient(135deg, #4b0ebb, #8a2be2);
+      color: white;
+      margin: 0;
+      padding: 0;
+    }
+
+    h1 {
+      font-size: 45px;
+      margin-top: 20px;
+      text-shadow: 0 0 15px #ffdf5b;
+    }
+
+    #scoreBoard {
+      margin-top: 10px;
+      font-size: 22px;
+      display: flex;
+      justify-content: center;
+      gap: 35px;
+    }
+
+    #gameBoard {
+      width: 900px;
+      margin: 25px auto;
+      display: grid;
+      grid-template-columns: repeat(6, 120px);
+      grid-gap: 12px;
+    }
+
+    .card {
+      width: 120px;
+      height: 120px;
+      background: #ffffff30;
+      border: 2px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 50px;
+      border-radius: 15px;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.45s;
+      position: relative;
+    }
+
+    .card:hover {
+      box-shadow: 0 0 15px #ffdf5b;
+    }
+
+    .flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card span {
+      position: absolute;
+      backface-visibility: hidden;
+    }
+
+    .front {
+      transform: rotateY(180deg);
+      color: black;
+    }
+
+    .back {
+      color: transparent;
+    }
+
+    #resetBtn {
+      padding: 12px 28px;
+      background: #ffdf5b;
+      color: black;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 20px;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    #winModal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: #000000b0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    #winBox {
+      background:white;
+      color:black;
+      padding:25px 45px;
+      border-radius:15px;
+      text-align:center;
+      font-size:25px;
+      animation: pop 0.4s ease;
+    }
+
+    @keyframes pop { from { transform:scale(0.5); } to { transform:scale(1); } }
+
+    #winBox button {
+      margin-top: 15px;
+      padding: 10px 25px;
+      border:none;
+      background:#8a2be2;
+      color: white;
+      border-radius:8px;
+      cursor:pointer;
+      font-size:18px;
+    }
+
+  </style>
+</head>
+<body>
+
+<h1>🎮 PURBLE PAIRS – PREMIUM EDITION</h1>
+
+<div id="scoreBoard">
+  <div>Moves: <span id="moves">0</span></div>
+  <div>Time: <span id="time">0</span>s</div>
+</div>
+
+<div id="gameBoard"></div>
+<button id="resetBtn" onclick="startGame()">Restart Game</button>
+
+<div id="winModal">
+  <div id="winBox">
+    <h2>🎉 You Won!</h2>
+    <p>Moves: <b id="finalMoves"></b></p>
+    <p>Time: <b id="finalTime"></b>s</p>
+    <button onclick="startGame();document.getElementById('winModal').style.display='none'">Play Again</button>
+  </div>
+</div>
+
+<script>
+const icons = ["🍎","🍔","⚽","🎵","😺","🎮","🚗","🌙","🍩","⭐","🐶","🚀"];
+let cardsArray = [...icons, ...icons];
+let firstCard = null, secondCard = null;
+let preventClick = false, moves = 0, time = 0, timerInterval;
+
+function startGame() {
+  clearInterval(timerInterval);
+  time = 0;
+  moves = 0;
+  document.getElementById("moves").innerText = moves;
+  document.getElementById("time").innerText = time;
+
+  timerInterval = setInterval(() => {
+    time++;
+    document.getElementById("time").innerText = time;
+  }, 1000);
+
+  const board = document.getElementById("gameBoard");
+  board.innerHTML = "";
+
+  cardsArray.sort(() => Math.random() - 0.5);
+
+  cardsArray.forEach(symbol => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    card.innerHTML = `
+      <span class="back">?</span>
+      <span class="front">${symbol}</span>
+    `;
+
+    card.addEventListener("click", () => flipCard(card, symbol));
+    board.appendChild(card);
+  });
+}
+
+function flipCard(card, symbol) {
+  if (preventClick || card.classList.contains("flipped")) return;
+
+  card.classList.add("flipped");
+  if (!firstCard) {
+    firstCard = card;
+  } else {
+    secondCard = card;
+    preventClick = true;
+    moves++;
+    document.getElementById("moves").innerText = moves;
+
+    if (firstCard.innerHTML === secondCard.innerHTML) {
+      firstCard = null; secondCard = null; preventClick = false;
+      checkWin();
+    } else {
+      setTimeout(() => {
+        firstCard.classList.remove("flipped");
+        secondCard.classList.remove("flipped");
+        firstCard = null; secondCard = null; preventClick = false;
+      }, 800);
+    }
+  }
+}
+
+function checkWin() {
+  if (document.querySelectorAll(".card:not(.flipped)").length === 0) {
+    clearInterval(timerInterval);
+    document.getElementById("finalMoves").innerText = moves;
+    document.getElementById("finalTime").innerText = time;
+    document.getElementById("winModal").style.display = "flex";
+  }
+}
+
+startGame();
+</script>
+
+</body>
+</html>
